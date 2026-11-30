@@ -476,6 +476,20 @@ table.table {
     flex-wrap: wrap;
 }
 
+.pagination-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 18px 0;
+}
+
 .pagination li a,
 .pagination li span {
     display: inline-block;
