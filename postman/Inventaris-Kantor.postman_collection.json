@@ -1,0 +1,1519 @@
+{
+  "info": {
+    "_postman_id": "8b1f9d3e-6c42-4a1e-9c3a-1d2f4b6a8e01",
+    "name": "Inventaris Kantor - Milestone 1 UTS",
+    "description": "Kumpulan endpoint REST API Sistem Inventaris Perlengkapan Kantor. Autentikasi memakai HTTP Basic. Kredensial dan URL ada pada variabel collection/environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{admin_email}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{admin_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });",
+          "if (pm.request.body && pm.request.body.mode === 'raw') {",
+          "    pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin@inventaris.test"
+    },
+    {
+      "key": "admin_password",
+      "value": "password"
+    },
+    {
+      "key": "petugas_email",
+      "value": "petugas@inventaris.test"
+    },
+    {
+      "key": "petugas_password",
+      "value": "password"
+    },
+    {
+      "key": "category_id",
+      "value": ""
+    },
+    {
+      "key": "item_id",
+      "value": ""
+    },
+    {
+      "key": "pending_request_id",
+      "value": ""
+    },
+    {
+      "key": "created_request_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Autentikasi dan Error",
+      "item": [
+        {
+          "name": "Profil admin (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/me",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.test(\"Role admin\", function () {",
+                  "    pm.expect(pm.response.json().data.role).to.eql(\"admin\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Akses tanpa kredensial (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/me",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Data tidak ditemukan (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/items/999999",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kategori",
+      "item": [
+        {
+          "name": "Daftar kategori (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/categories",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail kategori (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/categories/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah kategori (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/categories",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM-KAT\",\n  \"name\": \"Kategori Postman\",\n  \"description\": \"Dibuat oleh collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.collectionVariables.set(\"category_id\", pm.response.json().data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah kategori (200)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM-KAT\",\n  \"name\": \"Kategori Postman Diubah\",\n  \"description\": \"Diubah oleh collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus kategori hasil uji (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi gagal (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/categories",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"\",\n  \"name\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"Ada errors\", function () {",
+                  "    pm.response.to.have.jsonBody(\"errors\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus kategori yang dipakai (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/categories/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petugas tambah kategori ditolak (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/categories",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PM-X\",\n  \"name\": \"Ditolak\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lokasi",
+      "item": [
+        {
+          "name": "Daftar lokasi (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/locations",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail lokasi (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/locations/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah lokasi (200)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url}}/locations/1",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"GDG-01\",\n  \"name\": \"Gudang Utama\",\n  \"building\": \"Gedung A\",\n  \"floor\": \"Lantai 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi lokasi gagal (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/locations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"\",\n  \"name\": \"\",\n  \"building\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pemasok",
+      "item": [
+        {
+          "name": "Daftar pemasok (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/suppliers",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail pemasok (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/suppliers/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi pemasok gagal (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/suppliers",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"bukan-email\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Barang",
+      "item": [
+        {
+          "name": "Daftar barang beserta relasi (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/items",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.test(\"Relasi kategori tersedia\", function () {",
+                  "    pm.expect(pm.response.json().data[0].category).to.not.be.undefined;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter stok menipis (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/items?low_stock=true",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail barang (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/items/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah barang (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/items",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"location_id\": 1,\n  \"code\": \"PM-001\",\n  \"name\": \"Barang Postman\",\n  \"unit\": \"Pcs\",\n  \"min_stock\": 2,\n  \"price\": 25000,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.collectionVariables.set(\"item_id\", pm.response.json().data.id);",
+                  "pm.test(\"Stok awal nol\", function () {",
+                  "    pm.expect(pm.response.json().data.stock).to.eql(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah barang (200)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{base_url}}/items/{{item_id}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"location_id\": 1,\n  \"code\": \"PM-001\",\n  \"name\": \"Barang Postman Diubah\",\n  \"unit\": \"Pcs\",\n  \"min_stock\": 3,\n  \"price\": 30000,\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus barang uji (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/items/{{item_id}}",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi barang gagal (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/items",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 9999,\n  \"code\": \"\",\n  \"name\": \"\",\n  \"unit\": \"\",\n  \"min_stock\": -1,\n  \"price\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus barang yang dipakai (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/items/1",
+            "description": ""
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petugas tambah barang ditolak (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/items",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_id\": 1,\n  \"location_id\": 1,\n  \"code\": \"PM-X\",\n  \"name\": \"Ditolak\",\n  \"unit\": \"Pcs\",\n  \"min_stock\": 1,\n  \"price\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mutasi Stok",
+      "item": [
+        {
+          "name": "Daftar mutasi (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/stock-movements",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutasi masuk oleh petugas (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/stock-movements",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 1,\n  \"type\": \"in\",\n  \"quantity\": 1,\n  \"note\": \"Pengadaan dari Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.test(\"Stok bertambah\", function () {",
+                  "    pm.expect(pm.response.json().data.quantity).to.eql(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mutasi keluar melebihi stok (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/stock-movements",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 1,\n  \"type\": \"out\",\n  \"quantity\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Jenis mutasi tidak valid (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/stock-movements",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item_id\": 1,\n  \"type\": \"unknown\",\n  \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Permintaan Barang",
+      "item": [
+        {
+          "name": "Permintaan menunggu (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/item-requests?status=pending",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "const pending = pm.response.json().data.find(function (item) {",
+                  "    return item.status === \"pending\";",
+                  "});",
+                  "if (pending) {",
+                  "    pm.collectionVariables.set(\"pending_request_id\", pending.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ajukan permintaan (201)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_id\": 2,\n  \"note\": \"Permintaan dari Postman\",\n  \"items\": [\n    {\n      \"item_id\": 6,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});",
+                  "pm.collectionVariables.set(\"created_request_id\", pm.response.json().data.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail permintaan (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/item-requests/{{pending_request_id}}",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Respons memiliki data\", function () {",
+                  "    pm.response.to.have.jsonBody(\"data\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setujui permintaan (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests/{{pending_request_id}}/approve",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status approved\", function () {",
+                  "    pm.expect(pm.response.json().data.status).to.eql(\"approved\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setujui permintaan yang sudah diproses (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests/{{pending_request_id}}/approve",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tolak permintaan (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests/{{created_request_id}}/reject",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Tidak tersedia untuk permintaan ini\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Status rejected\", function () {",
+                  "    pm.expect(pm.response.json().data.status).to.eql(\"rejected\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validasi permintaan gagal (422)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location_id\": 9999,\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Petugas menyetujui ditolak (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/item-requests/{{pending_request_id}}/approve",
+            "description": "",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{petugas_email}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{petugas_password}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"Respons memiliki pesan\", function () {",
+                  "    pm.response.to.have.jsonBody(\"message\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
