@@ -2,20 +2,15 @@
   "info": {
     "_postman_id": "8b1f9d3e-6c42-4a1e-9c3a-1d2f4b6a8e01",
     "name": "Inventaris Kantor - Milestone 1 UTS",
-    "description": "Kumpulan endpoint REST API Sistem Inventaris Perlengkapan Kantor. Autentikasi memakai HTTP Basic. Kredensial dan URL ada pada variabel collection/environment.",
+    "description": "Kumpulan endpoint REST API Sistem Inventaris Perlengkapan Kantor (UAS). Autentikasi memakai token Sanctum (Bearer). Login dulu untuk mengisi variabel token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
-    "type": "basic",
-    "basic": [
+    "type": "bearer",
+    "bearer": [
       {
-        "key": "username",
-        "value": "{{admin_email}}",
-        "type": "string"
-      },
-      {
-        "key": "password",
-        "value": "{{admin_password}}",
+        "key": "token",
+        "value": "{{token}}",
         "type": "string"
       }
     ]
@@ -44,16 +39,8 @@
       "value": "admin@inventaris.test"
     },
     {
-      "key": "admin_password",
-      "value": "password"
-    },
-    {
       "key": "petugas_email",
       "value": "petugas@inventaris.test"
-    },
-    {
-      "key": "petugas_password",
-      "value": "password"
     },
     {
       "key": "category_id",
@@ -70,95 +57,131 @@
     {
       "key": "created_request_id",
       "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Autentikasi dan Error",
+      "name": "Autentikasi Token",
       "item": [
         {
-          "name": "Profil admin (200)",
+          "name": "Login admin (200)",
           "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{base_url}}/me",
-            "description": ""
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Respons memiliki data\", function () {",
-                  "    pm.response.to.have.jsonBody(\"data\");",
-                  "});",
-                  "pm.test(\"Role admin\", function () {",
-                  "    pm.expect(pm.response.json().data.role).to.eql(\"admin\");",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Akses tanpa kredensial (401)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{base_url}}/me",
-            "description": "",
             "auth": {
               "type": "noauth"
-            }
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"password\",\n  \"device_name\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
           },
-          "response": [],
           "event": [
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 401\", function () {",
-                  "    pm.response.to.have.status(401);",
-                  "});",
-                  "pm.test(\"Respons memiliki pesan\", function () {",
-                  "    pm.response.to.have.jsonBody(\"message\");",
-                  "});"
-                ],
-                "type": "text/javascript"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ada token\", function () { pm.response.to.have.jsonBody(\"token\"); });",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
               }
             }
-          ]
+          ],
+          "response": []
         },
         {
-          "name": "Data tidak ditemukan (404)",
+          "name": "Login gagal (422)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@inventaris.test\",\n  \"password\": \"salah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 422\", function () { pm.response.to.have.status(422); });",
+                  "pm.test(\"Ada errors\", function () { pm.response.to.have.jsonBody(\"errors\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Profil saya (200)",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/items/999999",
+            "url": "{{base_url}}/me",
             "description": ""
           },
-          "response": [],
           "event": [
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 404\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});",
-                  "pm.test(\"Respons memiliki pesan\", function () {",
-                  "    pm.response.to.have.jsonBody(\"message\");",
-                  "});"
-                ],
-                "type": "text/javascript"
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ada data\", function () { pm.response.to.have.jsonBody(\"data\"); });"
+                ]
               }
             }
-          ]
+          ],
+          "response": []
+        },
+        {
+          "name": "Akses tanpa token (401)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/me",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Ada pesan\", function () { pm.response.to.have.jsonBody(\"message\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
       ]
     },
@@ -171,22 +194,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/categories",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -394,21 +402,6 @@
             "header": [],
             "url": "{{base_url}}/categories",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"PM-X\",\n  \"name\": \"Ditolak\"\n}",
@@ -448,22 +441,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/locations",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -587,22 +565,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/suppliers",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -691,22 +654,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/items",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -943,21 +891,6 @@
             "header": [],
             "url": "{{base_url}}/items",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"category_id\": 1,\n  \"location_id\": 1,\n  \"code\": \"PM-X\",\n  \"name\": \"Ditolak\",\n  \"unit\": \"Pcs\",\n  \"min_stock\": 1,\n  \"price\": 1\n}",
@@ -997,22 +930,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/stock-movements",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -1039,21 +957,6 @@
             "header": [],
             "url": "{{base_url}}/stock-movements",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"item_id\": 1,\n  \"type\": \"in\",\n  \"quantity\": 1,\n  \"note\": \"Pengadaan dari Postman\"\n}",
@@ -1127,21 +1030,6 @@
             "header": [],
             "url": "{{base_url}}/stock-movements",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"item_id\": 1,\n  \"type\": \"unknown\",\n  \"quantity\": 1\n}",
@@ -1178,22 +1066,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/item-requests?status=pending",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -1226,21 +1099,6 @@
             "header": [],
             "url": "{{base_url}}/item-requests",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"location_id\": 2,\n  \"note\": \"Permintaan dari Postman\",\n  \"items\": [\n    {\n      \"item_id\": 6,\n      \"quantity\": 1\n    }\n  ]\n}",
@@ -1276,22 +1134,7 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/item-requests/{{pending_request_id}}",
-            "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            }
+            "description": ""
           },
           "response": [],
           "event": [
@@ -1423,21 +1266,6 @@
             "header": [],
             "url": "{{base_url}}/item-requests",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"location_id\": 9999,\n  \"items\": []\n}",
@@ -1470,21 +1298,6 @@
             "header": [],
             "url": "{{base_url}}/item-requests/{{pending_request_id}}/approve",
             "description": "",
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{petugas_email}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{petugas_password}}",
-                  "type": "string"
-                }
-              ]
-            },
             "body": {
               "mode": "raw",
               "raw": "{}",
