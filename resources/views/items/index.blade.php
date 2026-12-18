@@ -42,10 +42,16 @@
                 <label for="low_stock">Hanya stok menipis</label>
             </div>
             <button type="submit" class="btn btn-secondary">Terapkan</button>
+            <button type="button" class="btn btn-primary" data-api-load>Muat via API</button>
         </form>
 
+        <p class="api-status" data-api-status role="status" aria-live="polite"></p>
+
         <div class="table-wrap">
-            <table class="table">
+            <table class="table" data-items-table
+                   data-api-url="{{ url('/api/items') }}"
+                   data-show-base="{{ url('/items') }}"
+                   data-is-admin="{{ auth()->user()->isAdmin() ? '1' : '0' }}">
                 <thead>
                     <tr>
                         <th>Barang</th>
@@ -58,7 +64,7 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody data-items-body>
                     @forelse ($items as $item)
                         <tr>
                             <td>
@@ -98,6 +104,12 @@
             </table>
         </div>
 
-        {{ $items->links('pagination::simple') }}
+        <div data-items-pagination>
+            {{ $items->links('pagination::simple') }}
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/items-api.js') }}" defer></script>
+@endpush

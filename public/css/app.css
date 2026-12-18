@@ -467,6 +467,22 @@ table.table {
     color: var(--muted);
 }
 
+.api-status {
+    min-height: 1.3rem;
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    color: var(--primary-dark);
+}
+
+.api-status.is-error {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 .pagination {
     display: flex;
     gap: 6px;
@@ -550,6 +566,34 @@ hr {
     .form-grid {
         grid-template-columns: 1fr;
     }
+
+    .topbar-inner {
+        align-items: flex-start;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+        flex: 1 0 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .nav-links a {
+        white-space: nowrap;
+    }
+
+    .user-area {
+        margin-left: auto;
+    }
+
+    .filters .form-field {
+        min-width: calc(50% - 6px);
+        flex: 1 1 240px;
+    }
 }
 
 @media (max-width: 560px) {
@@ -561,11 +605,64 @@ hr {
         padding: 24px;
     }
 
-    .item-row {
-        grid-template-columns: 1fr;
+    .topbar-inner {
+        gap: 10px;
+        padding: 10px 14px;
+    }
+
+    .user-area {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+
+    .container {
+        padding: 16px 12px 44px;
+    }
+
+    .card {
+        padding: 14px;
     }
 
     .page-header {
         flex-direction: column;
+    }
+
+    .page-header > .btn {
+        width: 100%;
+    }
+
+    .filters .form-field {
+        min-width: 100%;
+        flex-basis: 100%;
+    }
+
+    .filters .btn {
+        width: 100%;
+    }
+
+    .table {
+        min-width: 760px;
+    }
+
+    .item-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+
+    .detail-list li {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .actions .btn {
+        flex: 1 1 auto;
     }
 }
