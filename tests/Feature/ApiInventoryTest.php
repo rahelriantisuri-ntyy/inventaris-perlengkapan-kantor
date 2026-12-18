@@ -21,16 +21,34 @@ class ApiInventoryTest extends TestCase
         $this->seed();
     }
 
-    public function test_api_requires_basic_auth(): void
+    private function actingAsApiUser(string $email, string $password = 'password')
+    {
+        $user = \App\Models\User::where('email', $email)->firstOrFail();
+        $token = $user->createToken('test-client')->plainTextToken;
+
+        return $this->withHeader('Authorization', 'Bearer '.$token);
+    }
+
+    public function test_api_requires_authentication(): void
     {
         $this->getJson('/api/items')
             ->assertStatus(401)
-            ->assertJsonPath('message', 'Autentikasi API gagal. Gunakan kredensial Basic Auth yang valid.');
+            ->assertJsonPath('message', 'Autentikasi diperlukan. Kirim token Bearer yang valid.');
+    }
+
+    public function test_api_login_returns_token(): void
+    {
+        $this->postJson('/api/login', [
+            'email' => 'admin@inventaris.test',
+            'password' => 'password',
+            'device_name' => 'postman',
+        ])->assertOk()
+            ->assertJsonStructure(['token', 'token_type', 'user' => ['id', 'email', 'role']]);
     }
 
     public function test_authenticated_user_can_read_profile(): void
     {
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->getJson('/api/me')
             ->assertOk()
             ->assertJsonPath('data.email', 'admin@inventaris.test')
@@ -39,7 +57,7 @@ class ApiInventoryTest extends TestCase
 
     public function test_petugas_can_read_items_with_relations(): void
     {
-        $this->withBasicAuth('petugas@inventaris.test', 'password')
+        $this->actingAsApiUser('petugas@inventaris.test')
             ->getJson('/api/items')
             ->assertOk()
             ->assertJsonStructure([
@@ -60,7 +78,7 @@ class ApiInventoryTest extends TestCase
 
     public function test_missing_item_returns_json_not_found(): void
     {
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->getJson('/api/items/999999')
             ->assertNotFound()
             ->assertJsonPath('message', 'Data tidak ditemukan.');
@@ -68,7 +86,7 @@ class ApiInventoryTest extends TestCase
 
     public function test_admin_can_create_category(): void
     {
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/categories', [
                 'code' => 'API-KAT',
                 'name' => 'Kategori API',
@@ -82,7 +100,7 @@ class ApiInventoryTest extends TestCase
 
     public function test_category_validation_failure_returns_json_errors(): void
     {
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/categories', ['code' => '', 'name' => ''])
             ->assertUnprocessable()
             ->assertJsonStructure(['message', 'errors' => ['code', 'name']]);
@@ -90,7 +108,7 @@ class ApiInventoryTest extends TestCase
 
     public function test_petugas_cannot_create_category(): void
     {
-        $this->withBasicAuth('petugas@inventaris.test', 'password')
+        $this->actingAsApiUser('petugas@inventaris.test')
             ->postJson('/api/categories', ['code' => 'TGK', 'name' => 'Ditolak'])
             ->assertForbidden()
             ->assertJsonPath('message', 'Anda tidak memiliki akses untuk tindakan ini.');
@@ -102,7 +120,7 @@ class ApiInventoryTest extends TestCase
     {
         $category = Category::where('code', 'ATK')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->deleteJson('/api/categories/'.$category->id)
             ->assertConflict()
             ->assertJsonPath('message', 'Kategori masih digunakan oleh barang.');
@@ -114,7 +132,7 @@ class ApiInventoryTest extends TestCase
     {
         $category = Category::where('code', 'ATK')->firstOrFail();
 
-        $response = $this->withBasicAuth('admin@inventaris.test', 'password')
+        $response = $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/items', [
                 'category_id' => $category->id,
                 'location_id' => 1,
@@ -137,7 +155,7 @@ class ApiInventoryTest extends TestCase
     {
         $item = Item::where('code', 'ATK-001')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->putJson('/api/items/'.$item->id, [
                 'category_id' => $item->category_id,
                 'location_id' => $item->location_id,
@@ -167,7 +185,7 @@ class ApiInventoryTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->deleteJson('/api/items/'.$item->id)
             ->assertNoContent();
 
@@ -179,7 +197,7 @@ class ApiInventoryTest extends TestCase
         $item = Item::where('code', 'ATK-001')->firstOrFail();
         $stockBefore = $item->stock;
 
-        $this->withBasicAuth('petugas@inventaris.test', 'password')
+        $this->actingAsApiUser('petugas@inventaris.test')
             ->postJson('/api/stock-movements', [
                 'item_id' => $item->id,
                 'type' => 'in',
@@ -197,7 +215,7 @@ class ApiInventoryTest extends TestCase
     {
         $item = Item::where('code', 'ATK-001')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/stock-movements', [
                 'item_id' => $item->id,
                 'type' => 'out',
@@ -213,7 +231,7 @@ class ApiInventoryTest extends TestCase
     {
         $item = Item::where('code', 'ATK-002')->firstOrFail();
 
-        $this->withBasicAuth('petugas@inventaris.test', 'password')
+        $this->actingAsApiUser('petugas@inventaris.test')
             ->postJson('/api/item-requests', [
                 'location_id' => 1,
                 'note' => 'Permintaan API',
@@ -235,7 +253,7 @@ class ApiInventoryTest extends TestCase
         $stockBefore = $details->mapWithKeys(fn ($detail) => [$detail->item_id => $detail->item->stock]);
         $movementCount = StockMovement::count();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/approve')
             ->assertOk()
             ->assertJsonPath('data.status', 'approved');
@@ -254,11 +272,11 @@ class ApiInventoryTest extends TestCase
     {
         $itemRequest = ItemRequest::where('status', 'pending')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/approve')
             ->assertOk();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/approve')
             ->assertUnprocessable()
             ->assertJsonPath('errors.status.0', 'Permintaan ini sudah diproses sebelumnya.');
@@ -268,7 +286,7 @@ class ApiInventoryTest extends TestCase
     {
         $itemRequest = ItemRequest::where('status', 'pending')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/reject', [])
             ->assertUnprocessable()
             ->assertJsonStructure(['errors' => ['rejection_reason']]);
@@ -278,7 +296,7 @@ class ApiInventoryTest extends TestCase
     {
         $itemRequest = ItemRequest::where('status', 'pending')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/reject', [
                 'rejection_reason' => 'Tidak tersedia',
             ])
@@ -293,7 +311,7 @@ class ApiInventoryTest extends TestCase
     {
         $itemRequest = ItemRequest::where('status', 'pending')->firstOrFail();
 
-        $this->withBasicAuth('petugas@inventaris.test', 'password')
+        $this->actingAsApiUser('petugas@inventaris.test')
             ->postJson('/api/item-requests/'.$itemRequest->id.'/approve')
             ->assertForbidden();
 
@@ -304,7 +322,7 @@ class ApiInventoryTest extends TestCase
     {
         $supplier = Supplier::where('name', 'PT Sinar ATK Nusantara')->firstOrFail();
 
-        $this->withBasicAuth('admin@inventaris.test', 'password')
+        $this->actingAsApiUser('admin@inventaris.test')
             ->deleteJson('/api/suppliers/'.$supplier->id)
             ->assertConflict()
             ->assertJsonPath('message', 'Pemasok masih memiliki riwayat mutasi stok.');

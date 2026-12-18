@@ -1,12 +1,12 @@
 <?php
 
 use App\Http\Middleware\EnsureUserHasRole;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,11 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(function (UnauthorizedHttpException $exception, Request $request) {
+        $exceptions->render(function (AuthenticationException $exception, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json([
-                    'message' => 'Autentikasi API gagal. Gunakan kredensial Basic Auth yang valid.',
-                ], 401)->header('WWW-Authenticate', 'Basic realm="Inventaris Kantor", charset="UTF-8"');
+                    'message' => 'Autentikasi diperlukan. Kirim token Bearer yang valid.',
+                ], 401);
             }
         });
 

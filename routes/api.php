@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ApiAuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ItemController;
 use App\Http\Controllers\Api\ItemRequestController;
@@ -9,8 +9,11 @@ use App\Http\Controllers\Api\StockMovementController;
 use App\Http\Controllers\Api\SupplierController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth.basic')->group(function () {
-    Route::get('me', [AuthController::class, 'me'])->name('api.me');
+Route::post('login', [ApiAuthController::class, 'login'])->name('api.login');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('me', [ApiAuthController::class, 'me'])->name('api.me');
+    Route::post('logout', [ApiAuthController::class, 'logout'])->name('api.logout');
 
     Route::middleware('role:admin')->group(function () {
         Route::apiResource('categories', CategoryController::class)->only(['store', 'update', 'destroy']);

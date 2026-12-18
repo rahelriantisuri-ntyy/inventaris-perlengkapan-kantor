@@ -6,20 +6,31 @@
 |---|---|
 | Base URL | `http://127.0.0.1:8000/api` |
 | Format | JSON (`Accept: application/json`) |
-| Autentikasi | HTTP Basic Auth |
+| Autentikasi | Laravel Sanctum token (`Authorization: Bearer <token>`) |
 | Otorisasi | Middleware `role:admin` pada operasi tertentu |
 | Kredensial admin | `admin@inventaris.test` / `password` |
 | Kredensial petugas | `petugas@inventaris.test` / `password` |
 
-Contoh permintaan:
+Login untuk mendapat token:
 
 ```bash
-curl -u admin@inventaris.test:password \
+curl -X POST http://127.0.0.1:8000/api/login \
   -H "Accept: application/json" \
-  http://127.0.0.1:8000/api/items
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@inventaris.test","password":"password","device_name":"postman"}'
 ```
 
-Autentikasi memakai Basic Auth sesuai materi UTS. Token/Sanctum direncanakan untuk Milestone 2 (UAS), sehingga tidak dipakai pada rilis ini.
+Gunakan token pada request berikutnya:
+
+```bash
+curl http://127.0.0.1:8000/api/items \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -H "Authorization: Bearer <token>"
+```
+
+Autentikasi UAS memakai token Sanctum. Endpoint login/logout ada di `/api/login` dan `/api/logout`.
 
 ## 2. Matriks hak akses
 
@@ -85,9 +96,10 @@ Semua daftar memakai pagination 15 data per halaman. Respons memiliki `data`, `l
 ### 5.1 Profil pengguna
 
 ```bash
-curl -u petugas@inventaris.test:password \
+curl http://127.0.0.1:8000/api/me \
   -H "Accept: application/json" \
-  http://127.0.0.1:8000/api/me
+  -H "Authorization: Bearer <token>" \
+  -H "Authorization: Bearer <token>"
 ```
 
 ```json
@@ -104,8 +116,9 @@ curl -u petugas@inventaris.test:password \
 ### 5.2 Tambah kategori
 
 ```bash
-curl -u admin@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/categories \
   -d '{"code":"ATK-LAIN","name":"Alat Tulis Lainnya","description":"Kategori uji"}'
@@ -130,8 +143,9 @@ Respons `201 Created`:
 ### 5.3 Tambah barang
 
 ```bash
-curl -u admin@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/items \
   -d '{"category_id":1,"location_id":1,"code":"API-001","name":"Barang API","unit":"Pcs","min_stock":2,"price":15000,"is_active":true}'
@@ -142,8 +156,9 @@ Respons `201 Created` mengembalikan `stock: 0`. Kolom `stock` sengaja tidak bisa
 ### 5.4 Mutasi stok masuk
 
 ```bash
-curl -u petugas@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/stock-movements \
   -d '{"item_id":1,"type":"in","quantity":10,"note":"Pengadaan API"}'
@@ -154,7 +169,7 @@ Respons `201 Created` berisi `stock_before`, `stock_after`, relasi `item`, `user
 ### 5.5 Ajukan permintaan barang
 
 ```bash
-curl -u petugas@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/item-requests \
@@ -166,7 +181,7 @@ Respons `201 Created` berisi `status: "pending"` dan `details` berisi rincian ba
 ### 5.6 Setujui permintaan
 
 ```bash
-curl -u admin@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/item-requests/1/approve \
@@ -178,7 +193,7 @@ Respons `200 OK` berisi `status: "approved"`, `approved_by`, `approved_at`, dan 
 ### 5.7 Tolak permintaan
 
 ```bash
-curl -u admin@inventaris.test:password \
+curl \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -X POST http://127.0.0.1:8000/api/item-requests/1/reject \
