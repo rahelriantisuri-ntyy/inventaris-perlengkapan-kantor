@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "8b1f9d3e-6c42-4a1e-9c3a-1d2f4b6a8e01",
-    "name": "Inventaris Kantor - Milestone 1 UTS",
-    "description": "Kumpulan endpoint REST API Sistem Inventaris Perlengkapan Kantor (UAS). Autentikasi memakai token Sanctum (Bearer). Login dulu untuk mengisi variabel token.",
+    "name": "Inventaris Kantor - UAS",
+    "description": "Kumpulan endpoint REST API Sistem Inventaris Perlengkapan Kantor (UAS). Autentikasi memakai token Sanctum (Bearer). Jalankan Login admin dan Login petugas terlebih dahulu; token akan disimpan otomatis ke variabel admin_token dan petugas_token.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -10,7 +10,7 @@
     "bearer": [
       {
         "key": "token",
-        "value": "{{token}}",
+        "value": "{{admin_token}}",
         "type": "string"
       }
     ]
@@ -59,7 +59,19 @@
       "value": ""
     },
     {
-      "key": "token",
+      "key": "admin_password",
+      "value": "password"
+    },
+    {
+      "key": "petugas_password",
+      "value": "password"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "petugas_token",
       "value": ""
     }
   ],
@@ -95,7 +107,44 @@
                 "exec": [
                   "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
                   "pm.test(\"Ada token\", function () { pm.response.to.have.jsonBody(\"token\"); });",
-                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                  "pm.collectionVariables.set(\"admin_token\", pm.response.json().token);",
+                  "if (pm.environment.name) { pm.environment.set(\"admin_token\", pm.response.json().token); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login petugas (200)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{petugas_email}}\",\n  \"password\": \"{{petugas_password}}\",\n  \"device_name\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ada token\", function () { pm.response.to.have.jsonBody(\"token\"); });",
+                  "pm.collectionVariables.set(\"petugas_token\", pm.response.json().token);",
+                  "if (pm.environment.name) { pm.environment.set(\"petugas_token\", pm.response.json().token); }"
                 ]
               }
             }
@@ -194,7 +243,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/categories",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -220,7 +279,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/categories/1",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -410,6 +479,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -441,7 +520,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/locations",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -467,7 +556,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/locations/1",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -565,7 +664,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/suppliers",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -591,7 +700,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/suppliers/1",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -654,7 +773,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/items",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -683,7 +812,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/items?low_stock=true",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -709,7 +848,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/items/1",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -899,6 +1048,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -930,7 +1089,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/stock-movements",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -965,6 +1134,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -1038,6 +1217,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -1066,7 +1255,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/item-requests?status=pending",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -1107,6 +1306,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -1134,7 +1343,17 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/item-requests/{{pending_request_id}}",
-            "description": ""
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "response": [],
           "event": [
@@ -1274,6 +1493,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
@@ -1306,6 +1535,16 @@
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{petugas_token}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "response": [],
