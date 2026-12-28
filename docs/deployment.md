@@ -136,4 +136,4 @@ php artisan view:cache
 
 ## 6. URL demo dan status hosting
 
-Aplikasi berjalan dan diuji lokal pada `http://127.0.0.1:8000` dengan MariaDB 11.8. Publikasi ke URL publik membutuhkan server/VPS/akun hosting milik kelompok (domain, kredensial SSH, dan database produksi) yang belum tersedia saat pengerjaan, sehingga URL demo publik belum dapat dibuat. Langkah di atas adalah checklist deploy siap pakai; setelah server tersedia, ganti placeholder domain pada `APP_URL` dan `SANCTUM_STATEFUL_DOMAINS`, lalu isi URL demo di README dan laporan.
+Aplikasi sudah dipublikasikan dan dapat diakses di https://inventaris-kantor-uas.pages.dev/#/login. Pengembangan dan pengujian lokal dilakukan pada `http://127.0.0.1:8000` dengan MariaDB 11.8.
