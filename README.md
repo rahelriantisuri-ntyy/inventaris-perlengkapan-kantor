@@ -105,8 +105,7 @@ Uji Postman via Newman terhadap server lokal: **41 request, 78 assertions, 0 gag
 
 ## Deployment
 
-Panduan konfigurasi produksi tersedia di [docs/deployment.md](docs/deployment.md). Aplikasi belum dipublikasikan ke URL publik karena membutuhkan akses hosting/VPS milik kelompok; langkah deployment dan checklist produksi sudah disiapkan.
-
+Panduan konfigurasi produksi tersedia di [docs/deployment.md](docs/deployment.md). Aplikasi sudah dipublikasikan dan dapat diakses di [https://inventaris-kantor-uas.pages.dev/#/login].
 ## Ringkasan struktur
 
 | Path | Isi |
