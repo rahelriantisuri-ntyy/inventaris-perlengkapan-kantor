@@ -27,6 +27,5 @@ Rilis akhir proyek Sistem Inventaris Perlengkapan Kantor. Baseline rilis sebelum
 
 ### Known limitations
 
-- URL demo publik belum tersedia karena membutuhkan hosting/VPS kelompok; panduan deploy dan checklist produksi sudah disiapkan di `docs/deployment.md`.
 - Akun demo seeder memakai kata sandi `password`; wajib diganti/dihapus sebelum dipakai publik.
 - Optimasi yang diukur fokus pada query dasbor; query relasi lain sudah memakai eager loading (`with`).
